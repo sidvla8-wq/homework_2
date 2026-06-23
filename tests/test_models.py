@@ -39,3 +39,31 @@ def test_category_counters_increment():
 
     assert Category.category_count == 2
     assert Category.product_count == 3
+
+
+# Добавляем в tests/test_models.py новые тесты
+def test_category_private_products_and_add_product():
+    """Проверка приватного атрибута и метода add_product."""
+    cat = Category("Test", "Description")
+    p = Product("Test Product", "Desc", 100.0, 5)
+    cat.add_product(p)
+    assert "Test Product, 100.0 руб. Остаток: 5 шт." in cat.products
+
+def test_product_new_product_class_method():
+    """Проверка класс‑метода new_product."""
+    data = {"name": "New Phone", "description": "Desc", "price": 50000.0, "quantity": 10}
+    product = Product.new_product(data)
+    assert product.name == "New Phone"
+    assert product.price == 50000.0
+
+def test_product_price_validation():
+    """Проверка валидации цены в сеттере."""
+    product = Product("Test", "Desc", 1000.0, 5)
+
+    # Попытка установить отрицательную цену
+    product.price = -100
+    assert product.price == 1000.0  # Цена не изменилась
+
+    # Установка корректной цены
+    product.price = 800.0
+    assert product.price == 800.0
