@@ -1,4 +1,4 @@
-from src.models import Product, Category
+from src.models import Category, Product
 
 
 def test_product_initialization():
@@ -49,12 +49,19 @@ def test_category_private_products_and_add_product():
     cat.add_product(p)
     assert "Test Product, 100.0 руб. Остаток: 5 шт." in cat.products
 
+
 def test_product_new_product_class_method():
     """Проверка класс‑метода new_product."""
-    data = {"name": "New Phone", "description": "Desc", "price": 50000.0, "quantity": 10}
+    data = {
+        "name": "New Phone",
+        "description": "Desc",
+        "price": 50000.0,
+        "quantity": 10,
+    }
     product = Product.new_product(data)
     assert product.name == "New Phone"
     assert product.price == 50000.0
+
 
 def test_product_price_validation():
     """Проверка валидации цены в сеттере."""
