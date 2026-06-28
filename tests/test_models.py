@@ -1,4 +1,4 @@
-from src.models import Product, Category
+from src.models import Category, Product
 
 
 def test_product_initialization():
@@ -39,3 +39,74 @@ def test_category_counters_increment():
 
     assert Category.category_count == 2
     assert Category.product_count == 3
+
+
+# Добавляем в tests/test_models.py новые тесты
+def test_category_private_products_and_add_product():
+    """Проверка приватного атрибута и метода add_product."""
+    cat = Category("Test", "Description")
+    p = Product("Test Product", "Desc", 100.0, 5)
+    cat.add_product(p)
+    assert "Test Product, 100.0 руб. Остаток: 5 шт." in cat.products
+
+
+def test_product_new_product_class_method():
+    """Проверка класс‑метода new_product."""
+    data = {
+        "name": "New Phone",
+        "description": "Desc",
+        "price": 50000.0,
+        "quantity": 10,
+    }
+    product = Product.new_product(data)
+    assert product.name == "New Phone"
+    assert product.price == 50000.0
+
+
+def test_product_price_validation():
+    """Проверка валидации цены в сеттере."""
+    product = Product("Test", "Desc", 1000.0, 5)
+
+    # Попытка установить отрицательную цену
+    product.price = -100
+    assert product.price == 1000.0  # Цена не изменилась
+
+    # Установка корректной цены
+    product.price = 800.0
+    assert product.price == 800.0
+
+
+# тесты для задания 15.1
+
+
+def test_product_str():
+    p = Product("Test Phone", "Good phone", 999.99, 10)
+    assert str(p) == "Test Phone, 999.99 руб. Остаток: 10 шт."
+
+
+def test_category_str_with_total_quantity():
+    p1 = Product("A", "Desc A", 100.0, 2)
+    p2 = Product("B", "Desc B", 200.0, 3)
+    cat = Category("Phones", "All phones", [p1, p2])
+    # 2 + 3 = 5 шт. всего
+    assert str(cat) == "Phones, количество продуктов: 5 шт."
+
+
+def test_product_add_formula():
+    a = Product("A", "Desc", 100.0, 10)  # 100 * 10 = 1000
+    b = Product("B", "Desc", 200.0, 2)  # 200 * 2 = 400
+    result = a + b  # 1400
+    assert result == 1400.0
+
+
+def test_old_initialization_still_works():
+    p = Product("Old Test", "Old desc", 50.0, 7)
+    assert p.name == "Old Test"
+    assert p.quantity == 7
+
+
+def test_category_initialization_still_works():
+    p1 = Product("X", "X desc", 10.0, 1)
+    cat = Category("X Cat", "X Desc", [p1])
+    assert cat.name == "X Cat"
+    assert len(cat.products) == 1
