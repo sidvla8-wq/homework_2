@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import List, Dict, Any, Optional
 
 
 class Product:
@@ -82,3 +82,83 @@ class Category:
                 f"{product.name}, {product.price} руб. Остаток: {product.quantity} шт."
             )
         return "\n".join(result)
+
+# задание 15.1
+class Product:
+    def __init__(self, name: str, description: str, price: float, quantity: int) -> None:
+        self.name = name
+        self.description = description
+        self.price = price
+        self.quantity = quantity
+
+    def __str__(self) -> str:
+        return f"{self.name}, {self.price} руб. Остаток: {self.quantity} шт."
+
+    def __add__(self, other: "Product") -> float:
+        if not isinstance(other, Product):
+            return NotImplemented
+        return (self.price * self.quantity) + (other.price * other.quantity)
+
+    @classmethod
+    def new_product(
+        cls,
+        data: Dict[str, Any] | None = None,
+        name: str | None = None,
+        description: str | None = None,
+        price: float | None = None,
+        quantity: int | None = None
+    ) -> "Product":
+        """
+        Фабричный метод: умеет создавать продукт и из словаря, и из отдельных аргументов.
+        Это нужно, чтобы работать с тем вызовом, который есть в main.py.
+        """
+        if data is not None:
+            # Вызов из main.py: Product.new_product({"name": ..., "description": ..., ...})
+            return cls(
+                name=data["name"],
+                description=data["description"],
+                price=data["price"],
+                quantity=data["quantity"],
+            )
+        # Обычный вызов: Product.new_product("Name", "Desc", 100.0, 5)
+        return cls(name, description, price, quantity)
+
+
+class Category:
+    category_count = 0
+    product_count = 0
+
+    def __init__(self, name: str, description: str, products: List[Product]) -> None:
+        self.name = name
+        self.description = description
+        self.products = products
+
+        Category.category_count += 1
+        Category.product_count += len(products)
+
+    def _total_quantity(self) -> int:
+        return sum(p.quantity for p in self.products)
+
+    def __str__(self) -> str:
+        total_qty = self._total_quantity()
+        return f"{self.name}, количество продуктов: {total_qty} шт."
+
+    def add_product(self, product: Product) -> None:
+        self.products.append(product)
+        Category.product_count += 1
+
+# Доп задание 15.1
+class CategoryIterator:
+    def __init__(self, category: Category) -> None:
+        self._products = category.products
+        self._index = 0
+
+    def __iter__(self):
+        return self
+
+    def __next__(self) -> Product:
+        if self._index >= len(self._products):
+            raise StopIteration
+        product = self._products[self._index]
+        self._index += 1
+        return product
