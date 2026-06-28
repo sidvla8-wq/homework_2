@@ -75,12 +75,14 @@ def test_product_price_validation():
     product.price = 800.0
     assert product.price == 800.0
 
+
 # тесты для задания 15.1
-from src.models import Product, Category
+
 
 def test_product_str():
     p = Product("Test Phone", "Good phone", 999.99, 10)
     assert str(p) == "Test Phone, 999.99 руб. Остаток: 10 шт."
+
 
 def test_category_str_with_total_quantity():
     p1 = Product("A", "Desc A", 100.0, 2)
@@ -89,16 +91,19 @@ def test_category_str_with_total_quantity():
     # 2 + 3 = 5 шт. всего
     assert str(cat) == "Phones, количество продуктов: 5 шт."
 
+
 def test_product_add_formula():
     a = Product("A", "Desc", 100.0, 10)  # 100 * 10 = 1000
-    b = Product("B", "Desc", 200.0, 2)   # 200 * 2 = 400
-    result = a + b                      # 1400
+    b = Product("B", "Desc", 200.0, 2)  # 200 * 2 = 400
+    result = a + b  # 1400
     assert result == 1400.0
+
 
 def test_old_initialization_still_works():
     p = Product("Old Test", "Old desc", 50.0, 7)
     assert p.name == "Old Test"
     assert p.quantity == 7
+
 
 def test_category_initialization_still_works():
     p1 = Product("X", "X desc", 10.0, 1)
