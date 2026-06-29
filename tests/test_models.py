@@ -1,4 +1,5 @@
-from src.models import Category, Product
+import pytest
+from src.models import Category, Product, Smartphone, LawnGrass
 
 
 def test_product_initialization():
@@ -110,3 +111,55 @@ def test_category_initialization_still_works():
     cat = Category("X Cat", "X Desc", [p1])
     assert cat.name == "X Cat"
     assert len(cat.products) == 1
+
+
+# тесты для задания 16.1
+
+def test_smartphone_inheritance_and_attrs():
+    s = Smartphone("Test Phone", "Desc", 1000.0, 5, 95.5, "ModelX", 256, "Black")
+    assert isinstance(s, Product)
+    assert s.name == "Test Phone"
+    assert s.efficiency == 95.5
+    assert s.model == "ModelX"
+
+
+def test_lawn_grass_inheritance_and_attrs():
+    g = LawnGrass("Test Grass", "Desc", 500.0, 10, "Russia", "7 days", "Green")
+    assert isinstance(g, Product)
+    assert g.country == "Russia"
+    assert g.germination_period == "7 days"
+
+
+def test_add_same_type_products():
+    s1 = Smartphone("S1", "Desc", 100.0, 2, 90.0, "M1", 128, "Red")
+    s2 = Smartphone("S2", "Desc", 200.0, 3, 95.0, "M2", 256, "Blue")
+    # Стоимость: (100*2) + (200*3) = 200 + 600 = 800
+    assert s1 + s2 == 800.0
+
+
+def test_add_different_types_raises_type_error():
+    s = Smartphone("S", "Desc", 100.0, 1, 90.0, "M", 128, "Black")
+    g = LawnGrass("G", "Desc", 50.0, 2, "RU", "5 days", "Green")
+    with pytest.raises(TypeError):
+        _ = s + g
+
+
+def test_category_add_product_type_check():
+    cat = Category("Cat", "Desc", [])
+    p = Product("P", "Desc", 10.0, 5)
+    cat.add_product(p)
+    assert len(cat.products) == 1
+
+    # Попытка добавить не продукт
+    with pytest.raises(TypeError):
+        cat.add_product("not a product")
+
+
+def test_category_count_updates():
+    initial_count = Category.product_count
+    cat = Category("Test Cat", "Desc", [Product("A", "D", 10, 5)])
+    assert Category.product_count == initial_count + 1
+
+    new_prod = Product("B", "D", 20, 5)
+    cat.add_product(new_prod)
+    assert Category.product_count == initial_count + 2

@@ -1,4 +1,4 @@
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 #  old version
 # class Product:
@@ -86,9 +86,90 @@ from typing import Any, Dict, List
 
 
 # задание 15.1
+# class Product:
+#     def __init__(
+#         self, name: str, description: str, price: float, quantity: int
+#     ) -> None:
+#         self.name = name
+#         self.description = description
+#         self.price = price
+#         self.quantity = quantity
+#
+#     def __str__(self) -> str:
+#         return f"{self.name}, {self.price} руб. Остаток: {self.quantity} шт."
+#
+#     def __add__(self, other: "Product") -> float:
+#         if not isinstance(other, Product):
+#             return NotImplemented
+#         return (self.price * self.quantity) + (other.price * other.quantity)
+#
+#     @classmethod
+#     def new_product(
+#         cls,
+#         data: Dict[str, Any] | None = None,
+#         name: str | None = None,
+#         description: str | None = None,
+#         price: float | None = None,
+#         quantity: int | None = None,
+#     ) -> "Product":
+#         if data is not None:
+#             return cls(
+#                 name=data["name"],
+#                 description=data["description"],
+#                 price=data["price"],
+#                 quantity=data["quantity"],
+#             )
+#         return cls(name, description, price, quantity)
+#
+#
+# class Category:
+#     category_count = 0
+#     product_count = 0
+#
+#     def __init__(self, name: str, description: str, products: List[Product]) -> None:
+#         self.name = name
+#         self.description = description
+#         self.products = products
+#
+#         Category.category_count += 1
+#         Category.product_count += len(products)
+#
+#     def _total_quantity(self) -> int:
+#         return sum(p.quantity for p in self.products)
+#
+#     def __str__(self) -> str:
+#         total_qty = self._total_quantity()
+#         return f"{self.name}, количество продуктов: {total_qty} шт."
+#
+#     def add_product(self, product: Product) -> None:
+#         self.products.append(product)
+#         Category.product_count += 1
+#
+#
+# # Доп задание 15.1
+# class CategoryIterator:
+#     def __init__(self, category: Category) -> None:
+#         self._products = category.products
+#         self._index = 0
+#
+#     def __iter__(self):
+#         return self
+#
+#     def __next__(self) -> Product:
+#         if self._index >= len(self._products):
+#             raise StopIteration
+#         product = self._products[self._index]
+#         self._index += 1
+#         return product
+
+# Задание 16.1
 class Product:
     def __init__(
-        self, name: str, description: str, price: float, quantity: int
+            self,
+            name: str,
+            description: str,
+            price: float,
+            quantity: int,
     ) -> None:
         self.name = name
         self.description = description
@@ -98,19 +179,29 @@ class Product:
     def __str__(self) -> str:
         return f"{self.name}, {self.price} руб. Остаток: {self.quantity} шт."
 
+    def _total_value(self) -> float:
+        """Возвращает общую стоимость товара на складе (цена * количество)."""
+        return self.price * self.quantity
+
     def __add__(self, other: "Product") -> float:
+        # Сначала проверяем, что второй объект вообще является продуктом
         if not isinstance(other, Product):
             return NotImplemented
-        return (self.price * self.quantity) + (other.price * other.quantity)
+
+        # Задание 2: Складывать можно только объекты ОДНОГО типа
+        if type(self) is not type(other):
+            raise TypeError("Нельзя складывать продукты разных типов")
+
+        return self._total_value() + other._total_value()
 
     @classmethod
     def new_product(
-        cls,
-        data: Dict[str, Any] | None = None,
-        name: str | None = None,
-        description: str | None = None,
-        price: float | None = None,
-        quantity: int | None = None,
+            cls,
+            data: Optional[Dict[str, Any]] = None,
+            name: Optional[str] = None,
+            description: Optional[str] = None,
+            price: Optional[float] = None,
+            quantity: Optional[int] = None,
     ) -> "Product":
         if data is not None:
             return cls(
@@ -119,7 +210,51 @@ class Product:
                 price=data["price"],
                 quantity=data["quantity"],
             )
-        return cls(name, description, price, quantity)
+        return cls(name, description, price, quantity)  # type: ignore[arg-type]
+
+
+class Smartphone(Product):
+    """Класс смартфона — наследник Product."""
+
+    def __init__(
+            self,
+            name: str,
+            description: str,
+            price: float,
+            quantity: int,
+            efficiency: float,
+            model: str,
+            memory: int,
+            color: str,
+    ) -> None:
+        # Вызываем конструктор родителя для общих полей
+        super().__init__(name, description, price, quantity)
+        # Добавляем специфические поля
+        self.efficiency = efficiency
+        self.model = model
+        self.memory = memory
+        self.color = color
+
+
+class LawnGrass(Product):
+    """Класс газонной травы — наследник Product."""
+
+    def __init__(
+            self,
+            name: str,
+            description: str,
+            price: float,
+            quantity: int,
+            country: str,
+            germination_period: str,
+            color: str,
+    ) -> None:
+        # Вызываем конструктор родителя
+        super().__init__(name, description, price, quantity)
+        # Добавляем специфические поля
+        self.country = country
+        self.germination_period = germination_period
+        self.color = color
 
 
 class Category:
@@ -141,23 +276,11 @@ class Category:
         total_qty = self._total_quantity()
         return f"{self.name}, количество продуктов: {total_qty} шт."
 
+    # Задание 3: Защита метода add_product
     def add_product(self, product: Product) -> None:
+        # Проверяем, является ли объект экземпляром Product ИЛИ его наследником
+        if not isinstance(product, Product):
+            raise TypeError("В категорию можно добавлять только объекты Product или его наследников")
+
         self.products.append(product)
         Category.product_count += 1
-
-
-# Доп задание 15.1
-class CategoryIterator:
-    def __init__(self, category: Category) -> None:
-        self._products = category.products
-        self._index = 0
-
-    def __iter__(self):
-        return self
-
-    def __next__(self) -> Product:
-        if self._index >= len(self._products):
-            raise StopIteration
-        product = self._products[self._index]
-        self._index += 1
-        return product
