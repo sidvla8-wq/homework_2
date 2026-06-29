@@ -1,5 +1,6 @@
 import pytest
-from src.models import Category, Product, Smartphone, LawnGrass
+
+from src.models import Category, LawnGrass, Product, Smartphone
 
 
 def test_product_initialization():
@@ -114,6 +115,7 @@ def test_category_initialization_still_works():
 
 
 # тесты для задания 16.1
+
 
 def test_smartphone_inheritance_and_attrs():
     s = Smartphone("Test Phone", "Desc", 1000.0, 5, 95.5, "ModelX", 256, "Black")

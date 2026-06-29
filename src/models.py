@@ -162,14 +162,15 @@ from typing import Any, Dict, List, Optional
 #         self._index += 1
 #         return product
 
+
 # Задание 16.1
 class Product:
     def __init__(
-            self,
-            name: str,
-            description: str,
-            price: float,
-            quantity: int,
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
     ) -> None:
         self.name = name
         self.description = description
@@ -196,12 +197,12 @@ class Product:
 
     @classmethod
     def new_product(
-            cls,
-            data: Optional[Dict[str, Any]] = None,
-            name: Optional[str] = None,
-            description: Optional[str] = None,
-            price: Optional[float] = None,
-            quantity: Optional[int] = None,
+        cls,
+        data: Optional[Dict[str, Any]] = None,
+        name: Optional[str] = None,
+        description: Optional[str] = None,
+        price: Optional[float] = None,
+        quantity: Optional[int] = None,
     ) -> "Product":
         if data is not None:
             return cls(
@@ -217,15 +218,15 @@ class Smartphone(Product):
     """Класс смартфона — наследник Product."""
 
     def __init__(
-            self,
-            name: str,
-            description: str,
-            price: float,
-            quantity: int,
-            efficiency: float,
-            model: str,
-            memory: int,
-            color: str,
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
+        efficiency: float,
+        model: str,
+        memory: int,
+        color: str,
     ) -> None:
         # Вызываем конструктор родителя для общих полей
         super().__init__(name, description, price, quantity)
@@ -240,14 +241,14 @@ class LawnGrass(Product):
     """Класс газонной травы — наследник Product."""
 
     def __init__(
-            self,
-            name: str,
-            description: str,
-            price: float,
-            quantity: int,
-            country: str,
-            germination_period: str,
-            color: str,
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
+        country: str,
+        germination_period: str,
+        color: str,
     ) -> None:
         # Вызываем конструктор родителя
         super().__init__(name, description, price, quantity)
@@ -280,7 +281,9 @@ class Category:
     def add_product(self, product: Product) -> None:
         # Проверяем, является ли объект экземпляром Product ИЛИ его наследником
         if not isinstance(product, Product):
-            raise TypeError("В категорию можно добавлять только объекты Product или его наследников")
+            raise TypeError(
+                "В категорию можно добавлять только объекты Product или его наследников"
+            )
 
         self.products.append(product)
         Category.product_count += 1
