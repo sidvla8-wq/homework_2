@@ -1,4 +1,6 @@
-from typing import Any, Dict, List, Optional
+from abc import ABC, abstractmethod
+from typing import List, Dict, Any, Optional
+
 
 #  old version
 # class Product:
@@ -164,32 +166,193 @@ from typing import Any, Dict, List, Optional
 
 
 # Задание 16.1
-class Product:
+# class Product:
+#     def __init__(
+#         self,
+#         name: str,
+#         description: str,
+#         price: float,
+#         quantity: int,
+#     ) -> None:
+#         self.name = name
+#         self.description = description
+#         self.price = price
+#         self.quantity = quantity
+#
+#     def __str__(self) -> str:
+#         return f"{self.name}, {self.price} руб. Остаток: {self.quantity} шт."
+#
+#     def _total_value(self) -> float:
+#         """Возвращает общую стоимость товара на складе (цена * количество)."""
+#         return self.price * self.quantity
+#
+#     def __add__(self, other: "Product") -> float:
+#         # Сначала проверяем, что второй объект вообще является продуктом
+#         if not isinstance(other, Product):
+#             return NotImplemented
+#
+#         # Задание 2: Складывать можно только объекты ОДНОГО типа
+#         if type(self) is not type(other):
+#             raise TypeError("Нельзя складывать продукты разных типов")
+#
+#         return self._total_value() + other._total_value()
+#
+#     @classmethod
+#     def new_product(
+#         cls,
+#         data: Optional[Dict[str, Any]] = None,
+#         name: Optional[str] = None,
+#         description: Optional[str] = None,
+#         price: Optional[float] = None,
+#         quantity: Optional[int] = None,
+#     ) -> "Product":
+#         if data is not None:
+#             return cls(
+#                 name=data["name"],
+#                 description=data["description"],
+#                 price=data["price"],
+#                 quantity=data["quantity"],
+#             )
+#         return cls(name, description, price, quantity)  # type: ignore[arg-type]
+#
+#
+# class Smartphone(Product):
+#     """Класс смартфона — наследник Product."""
+#
+#     def __init__(
+#         self,
+#         name: str,
+#         description: str,
+#         price: float,
+#         quantity: int,
+#         efficiency: float,
+#         model: str,
+#         memory: int,
+#         color: str,
+#     ) -> None:
+#         # Вызываем конструктор родителя для общих полей
+#         super().__init__(name, description, price, quantity)
+#         # Добавляем специфические поля
+#         self.efficiency = efficiency
+#         self.model = model
+#         self.memory = memory
+#         self.color = color
+#
+#
+# class LawnGrass(Product):
+#     """Класс газонной травы — наследник Product."""
+#
+#     def __init__(
+#         self,
+#         name: str,
+#         description: str,
+#         price: float,
+#         quantity: int,
+#         country: str,
+#         germination_period: str,
+#         color: str,
+#     ) -> None:
+#         # Вызываем конструктор родителя
+#         super().__init__(name, description, price, quantity)
+#         # Добавляем специфические поля
+#         self.country = country
+#         self.germination_period = germination_period
+#         self.color = color
+#
+#
+# class Category:
+#     category_count = 0
+#     product_count = 0
+#
+#     def __init__(self, name: str, description: str, products: List[Product]) -> None:
+#         self.name = name
+#         self.description = description
+#         self.products = products
+#
+#         Category.category_count += 1
+#         Category.product_count += len(products)
+#
+#     def _total_quantity(self) -> int:
+#         return sum(p.quantity for p in self.products)
+#
+#     def __str__(self) -> str:
+#         total_qty = self._total_quantity()
+#         return f"{self.name}, количество продуктов: {total_qty} шт."
+#
+#     # Задание 3: Защита метода add_product
+#     def add_product(self, product: Product) -> None:
+#         # Проверяем, является ли объект экземпляром Product ИЛИ его наследником
+#         if not isinstance(product, Product):
+#             raise TypeError(
+#                 "В категорию можно добавлять только объекты Product или его наследников"
+#             )
+#
+#         self.products.append(product)
+#         Category.product_count += 1
+
+# Домашнее задание 16.2
+
+# Задание 2: Миксин для логирования создания объекта
+class LoggingMixin:
+    """
+    Миксин, который выводит в консоль информацию о создании объекта.
+    ВАЖНО: не передаёт аргументы дальше, чтобы не сломать object.__init__().
+    """
+
+    def __init__(self, *args, **kwargs):
+        # Сначала печатаем информацию о создании
+        args_str = ", ".join(repr(a) for a in args)
+        kwargs_str = ", ".join(f"{k}={v!r}" for k, v in kwargs.items())
+        all_args = ", ".join(filter(None, [args_str, kwargs_str]))
+        print(f"{self.__class__.__name__}({all_args})")
+
+        # ВАЖНО: вызываем super() БЕЗ аргументов.
+        # Дальше по цепочке пойдёт object.__init__(self), что корректно.
+        super().__init__()
+
+
+# Задание 1: Абстрактный базовый класс
+class BaseProduct(ABC, LoggingMixin):
+    """
+    Абстрактный родительский класс для всех продуктов.
+    """
+
+    @abstractmethod
+    def get_category(self) -> str:
+        pass
+
+    @abstractmethod
+    def get_details(self) -> str:
+        pass
+
+
+class Product(BaseProduct):
     def __init__(
-        self,
-        name: str,
-        description: str,
-        price: float,
-        quantity: int,
+            self,
+            name: str,
+            description: str,
+            price: float,
+            quantity: int,
     ) -> None:
+        # Инициализация через миксин. Аргументы миксину нужны только для print.
+        # Миксин сам вызовет super().__init__() без аргументов.
+        super().__init__(name, description, price, quantity)
+
         self.name = name
         self.description = description
         self.price = price
         self.quantity = quantity
 
     def __str__(self) -> str:
-        return f"{self.name}, {self.price} руб. Остаток: {self.quantity} шт."
+        return f"{self.name}, {self.price} руб."
 
     def _total_value(self) -> float:
-        """Возвращает общую стоимость товара на складе (цена * количество)."""
         return self.price * self.quantity
 
     def __add__(self, other: "Product") -> float:
-        # Сначала проверяем, что второй объект вообще является продуктом
         if not isinstance(other, Product):
             return NotImplemented
 
-        # Задание 2: Складывать можно только объекты ОДНОГО типа
         if type(self) is not type(other):
             raise TypeError("Нельзя складывать продукты разных типов")
 
@@ -197,12 +360,12 @@ class Product:
 
     @classmethod
     def new_product(
-        cls,
-        data: Optional[Dict[str, Any]] = None,
-        name: Optional[str] = None,
-        description: Optional[str] = None,
-        price: Optional[float] = None,
-        quantity: Optional[int] = None,
+            cls,
+            data: Optional[Dict[str, Any]] = None,
+            name: Optional[str] = None,
+            description: Optional[str] = None,
+            price: Optional[float] = None,
+            quantity: Optional[int] = None,
     ) -> "Product":
         if data is not None:
             return cls(
@@ -213,49 +376,60 @@ class Product:
             )
         return cls(name, description, price, quantity)  # type: ignore[arg-type]
 
+    # Реализация абстрактных методов родителя
+    def get_category(self) -> str:
+        return "Общий продукт"
+
+    def get_details(self) -> str:
+        return f"{self.name}: {self.description}"
+
 
 class Smartphone(Product):
-    """Класс смартфона — наследник Product."""
-
     def __init__(
-        self,
-        name: str,
-        description: str,
-        price: float,
-        quantity: int,
-        efficiency: float,
-        model: str,
-        memory: int,
-        color: str,
+            self,
+            name: str,
+            description: str,
+            price: float,
+            quantity: int,
+            efficiency: float,
+            model: str,
+            memory: int,
+            color: str,
     ) -> None:
-        # Вызываем конструктор родителя для общих полей
         super().__init__(name, description, price, quantity)
-        # Добавляем специфические поля
         self.efficiency = efficiency
         self.model = model
         self.memory = memory
         self.color = color
 
+    def get_category(self) -> str:
+        return "Смартфон"
+
+    def get_details(self) -> str:
+        return f"{self.name} ({self.model}), {self.memory}GB, {self.color}"
+
 
 class LawnGrass(Product):
-    """Класс газонной травы — наследник Product."""
-
     def __init__(
-        self,
-        name: str,
-        description: str,
-        price: float,
-        quantity: int,
-        country: str,
-        germination_period: str,
-        color: str,
+            self,
+            name: str,
+            description: str,
+            price: float,
+            quantity: int,
+            country: str,
+            germination_period: str,
+            color: str,
     ) -> None:
-        # Вызываем конструктор родителя
         super().__init__(name, description, price, quantity)
-        # Добавляем специфические поля
         self.country = country
         self.germination_period = germination_period
         self.color = color
+
+    def get_category(self) -> str:
+        return "Газонная трава"
+
+    def get_details(self) -> str:
+        return f"{self.name} из {self.country}, прорастает за {self.germination_period}"
 
 
 class Category:
@@ -277,13 +451,93 @@ class Category:
         total_qty = self._total_quantity()
         return f"{self.name}, количество продуктов: {total_qty} шт."
 
-    # Задание 3: Защита метода add_product
     def add_product(self, product: Product) -> None:
-        # Проверяем, является ли объект экземпляром Product ИЛИ его наследником
         if not isinstance(product, Product):
-            raise TypeError(
-                "В категорию можно добавлять только объекты Product или его наследников"
-            )
-
+            raise TypeError("В категорию можно добавлять только объекты Product или его наследников")
         self.products.append(product)
         Category.product_count += 1
+
+# Доп задание 16.2
+class ContainerWithProducts(ABC):
+    """Абстрактный класс для сущностей, которые содержат список продуктов."""
+
+    @property
+    @abstractmethod
+    def products(self) -> List[Product]:
+        pass
+
+    @abstractmethod
+    def total_cost(self) -> float:
+        pass
+
+
+class Order(ContainerWithProducts, LoggingMixin):
+    """Класс заказа: содержит один товар, количество и итоговую стоимость."""
+
+    def __init__(self, product: Product, quantity: int):
+        super().__init__()  # Вызовет LoggingMixin, но ему нужны аргументы...
+        # Стоп! У миксина __init__ ожидает аргументы для продукта.
+        # Order - не продукт. Нам нужно адаптировать миксин или использовать его иначе.
+
+        # Исправление для миксина: миксин был заточен под продукты.
+        # Для Order лучше переопределить логику или не наследовать миксин напрямую,
+        # если сигнатуры не совпадают.
+        # НО по условию: "Выделить общие свойства... в общий абстрактный класс".
+        # Миксин тут может быть лишним для Order. Давай сделаем Order без миксина,
+        # но с общим абстрактным родителем.
+
+        self._product = product
+        self.quantity = quantity
+        self._products = [product] * quantity  # Для совместимости с интерфейсом products
+
+    @property
+    def products(self) -> List[Product]:
+        # Возвращаем список из одного типа товара (упрощенно)
+        # Или просто список товаров в заказе. Пусть будет список объектов Product.
+        # В заказе один тип товара, но количество штук.
+        return [self._product]
+
+    def total_cost(self) -> float:
+        return self._product.price * self.quantity
+
+    def __repr__(self):
+        return f"Order({self._product.name}, qty={self.quantity})"
+
+
+# Адаптируем Category, чтобы он тоже наследовал ContainerWithProducts
+# Нам нужно изменить класс Category выше.
+# ВНИМАНИЕ: Если ты уже скопировал код Category выше, тебе нужно немного его поменять.
+# Вот исправленная версия класса Category для совместимости с доп. заданием:
+
+class Category(ContainerWithProducts):
+    category_count = 0
+    product_count = 0
+
+    def __init__(self, name: str, description: str, products: List[Product]) -> None:
+        self.name = name
+        self.description = description
+        # Сохраняем ссылку на список (не копируем глубоко, если не нужно)
+        self._internal_products = products
+
+        Category.category_count += 1
+        Category.product_count += len(products)
+
+    @property
+    def products(self) -> List[Product]:
+        return self._internal_products
+
+    def total_cost(self) -> float:
+        return sum(p.price * p.quantity for p in self._internal_products)
+
+    def add_product(self, product: Product) -> None:
+        if not isinstance(product, Product):
+            raise TypeError("В категорию можно добавлять только объекты Product")
+        self._internal_products.append(product)
+        Category.product_count += 1
+
+    def _total_quantity(self) -> int:
+        return sum(p.quantity for p in self._internal_products)
+
+    def __str__(self) -> str:
+        total_qty = self._total_quantity()
+        return f"{self.name}, количество продуктов: {total_qty} шт."

@@ -1,6 +1,6 @@
 import pytest
+from src.models import BaseProduct, Product, Smartphone, LawnGrass, Category
 
-from src.models import Category, LawnGrass, Product, Smartphone
 
 
 def test_product_initialization():
@@ -165,3 +165,49 @@ def test_category_count_updates():
     new_prod = Product("B", "D", 20, 5)
     cat.add_product(new_prod)
     assert Category.product_count == initial_count + 2
+
+
+# Тесты для задания 16.2
+
+
+
+def test_base_product_is_abstract():
+    # Попытка создать экземпляр абстрактного класса должна падать
+    with pytest.raises(TypeError):
+        BaseProduct("Name", "Desc", 10.0, 5)
+
+
+def test_product_creation_logs(capsys):
+    # Проверяем, что миксин печатает строку при создании
+    Product("Test", "Desc", 100.0, 5)
+    captured = capsys.readouterr()
+    assert "Product('Test', 'Desc', 100.0, 5)" in captured.out
+
+
+def test_main_compatibility():
+    # Эмуляция того, что делает main.py
+    p1 = Product("Samsung Galaxy S23 Ultra", "256GB...", 180000.0, 5)
+    p2 = Product("Iphone 15", "512GB...", 210000.0, 8)
+
+    assert p1.name == "Samsung Galaxy S23 Ultra"
+    assert p2.price == 210000.0
+
+    cat = Category("Смартфоны", "Desc", [p1, p2])
+    assert cat.name == "Смартфоны"
+    assert Category.category_count == 1
+    assert Category.product_count == 2
+
+
+def test_inheritance_chain():
+    s = Smartphone("S", "D", 100.0, 1, 90.0, "M", 128, "Red")
+    assert isinstance(s, Product)
+    assert isinstance(s, BaseProduct)
+
+    # __mro__ — это кортеж всех классов в цепочке наследования
+    assert any(base.__name__ == "LoggingMixin" for base in s.__class__.__mro__)
+
+
+def test_abstract_methods_implementation():
+    p = Product("P", "D", 10.0, 5)
+    assert p.get_category() == "Общий продукт"
+    assert "P" in p.get_details()
