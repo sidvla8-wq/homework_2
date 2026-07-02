@@ -1,6 +1,6 @@
 import pytest
-from src.models import BaseProduct, Product, Smartphone, LawnGrass, Category
 
+from src.models import BaseProduct, Category, LawnGrass, Product, Smartphone
 
 
 def test_product_initialization():
@@ -168,7 +168,6 @@ def test_category_count_updates():
 
 
 # Тесты для задания 16.2
-
 
 
 def test_base_product_is_abstract():

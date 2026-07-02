@@ -1,6 +1,5 @@
 from abc import ABC, abstractmethod
-from typing import List, Dict, Any, Optional
-
+from typing import Any, Dict, List, Optional
 
 #  old version
 # class Product:
@@ -292,6 +291,7 @@ from typing import List, Dict, Any, Optional
 
 # Домашнее задание 16.2
 
+
 # Задание 2: Миксин для логирования создания объекта
 class LoggingMixin:
     """
@@ -328,11 +328,11 @@ class BaseProduct(ABC, LoggingMixin):
 
 class Product(BaseProduct):
     def __init__(
-            self,
-            name: str,
-            description: str,
-            price: float,
-            quantity: int,
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
     ) -> None:
         # Инициализация через миксин. Аргументы миксину нужны только для print.
         # Миксин сам вызовет super().__init__() без аргументов.
@@ -360,12 +360,12 @@ class Product(BaseProduct):
 
     @classmethod
     def new_product(
-            cls,
-            data: Optional[Dict[str, Any]] = None,
-            name: Optional[str] = None,
-            description: Optional[str] = None,
-            price: Optional[float] = None,
-            quantity: Optional[int] = None,
+        cls,
+        data: Optional[Dict[str, Any]] = None,
+        name: Optional[str] = None,
+        description: Optional[str] = None,
+        price: Optional[float] = None,
+        quantity: Optional[int] = None,
     ) -> "Product":
         if data is not None:
             return cls(
@@ -386,15 +386,15 @@ class Product(BaseProduct):
 
 class Smartphone(Product):
     def __init__(
-            self,
-            name: str,
-            description: str,
-            price: float,
-            quantity: int,
-            efficiency: float,
-            model: str,
-            memory: int,
-            color: str,
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
+        efficiency: float,
+        model: str,
+        memory: int,
+        color: str,
     ) -> None:
         super().__init__(name, description, price, quantity)
         self.efficiency = efficiency
@@ -411,14 +411,14 @@ class Smartphone(Product):
 
 class LawnGrass(Product):
     def __init__(
-            self,
-            name: str,
-            description: str,
-            price: float,
-            quantity: int,
-            country: str,
-            germination_period: str,
-            color: str,
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
+        country: str,
+        germination_period: str,
+        color: str,
     ) -> None:
         super().__init__(name, description, price, quantity)
         self.country = country
@@ -453,11 +453,14 @@ class Category:
 
     def add_product(self, product: Product) -> None:
         if not isinstance(product, Product):
-            raise TypeError("В категорию можно добавлять только объекты Product или его наследников")
+            raise TypeError(
+                "В категорию можно добавлять только объекты Product или его наследников"
+            )
         self.products.append(product)
         Category.product_count += 1
 
-# Доп задание 16.2
+
+# Доп задание 16.2 общий абстрактный класс для сущностей с продуктами
 class ContainerWithProducts(ABC):
     """Абстрактный класс для сущностей, которые содержат список продуктов."""
 
@@ -474,27 +477,16 @@ class ContainerWithProducts(ABC):
 class Order(ContainerWithProducts, LoggingMixin):
     """Класс заказа: содержит один товар, количество и итоговую стоимость."""
 
-    def __init__(self, product: Product, quantity: int):
-        super().__init__()  # Вызовет LoggingMixin, но ему нужны аргументы...
-        # Стоп! У миксина __init__ ожидает аргументы для продукта.
-        # Order - не продукт. Нам нужно адаптировать миксин или использовать его иначе.
-
-        # Исправление для миксина: миксин был заточен под продукты.
-        # Для Order лучше переопределить логику или не наследовать миксин напрямую,
-        # если сигнатуры не совпадают.
-        # НО по условию: "Выделить общие свойства... в общий абстрактный класс".
-        # Миксин тут может быть лишним для Order. Давай сделаем Order без миксина,
-        # но с общим абстрактным родителем.
-
+    def __init__(self, product: Product, quantity: int) -> None:
+        # Для миксина передаём аргументы, но он их использует только для print
+        # и не передаёт дальше.
+        super().__init__()
         self._product = product
         self.quantity = quantity
-        self._products = [product] * quantity  # Для совместимости с интерфейсом products
 
     @property
     def products(self) -> List[Product]:
-        # Возвращаем список из одного типа товара (упрощенно)
-        # Или просто список товаров в заказе. Пусть будет список объектов Product.
-        # В заказе один тип товара, но количество штук.
+        # В заказе один тип товара, но можно вернуть его как список для интерфейса
         return [self._product]
 
     def total_cost(self) -> float:
@@ -504,23 +496,20 @@ class Order(ContainerWithProducts, LoggingMixin):
         return f"Order({self._product.name}, qty={self.quantity})"
 
 
-# Адаптируем Category, чтобы он тоже наследовал ContainerWithProducts
-# Нам нужно изменить класс Category выше.
-# ВНИМАНИЕ: Если ты уже скопировал код Category выше, тебе нужно немного его поменять.
-# Вот исправленная версия класса Category для совместимости с доп. заданием:
-
-class Category(ContainerWithProducts):
+# ЕДИНСТВЕННОЕ определение Category, сразу с наследованием от ContainerWithProducts
+class Category1(ContainerWithProducts):
     category_count = 0
     product_count = 0
 
     def __init__(self, name: str, description: str, products: List[Product]) -> None:
+        # Миксин LoggingMixin сюда не добавляем: Category не должен логироваться
+        # как продукт. Если нужно логировать создание категории — добавь отдельный миксин.
         self.name = name
         self.description = description
-        # Сохраняем ссылку на список (не копируем глубоко, если не нужно)
         self._internal_products = products
 
-        Category.category_count += 1
-        Category.product_count += len(products)
+        Category1.category_count += 1
+        Category1.product_count += len(products)
 
     @property
     def products(self) -> List[Product]:
@@ -531,7 +520,7 @@ class Category(ContainerWithProducts):
 
     def add_product(self, product: Product) -> None:
         if not isinstance(product, Product):
-            raise TypeError("В категорию можно добавлять только объекты Product")
+            raise TypeError("В категорию можно добавлять только объекты Product или его наследников")
         self._internal_products.append(product)
         Category.product_count += 1
 
