@@ -210,3 +210,69 @@ def test_abstract_methods_implementation():
     p = Product("P", "D", 10.0, 5)
     assert p.get_category() == "Общий продукт"
     assert "P" in p.get_details()
+
+# Тесты для задания 17,1
+
+def test_base_product_is_abstract():
+    from abc import ABC
+    # Проверка, что BaseProduct нельзя создать напрямую (если он у тебя остался в коде)
+    # Если BaseProduct удален, этот тест можно убрать.
+    pass
+
+
+def test_product_creation_logs(capsys):
+    Product("Test", "Desc", 100.0, 5)
+    captured = capsys.readouterr()
+    assert "Product('Test', 'Desc', 100.0, 5)" in captured.out
+
+
+def test_main_compatibility():
+    p1 = Product("Samsung Galaxy S23 Ultra", "256GB...", 180000.0, 5)
+    p2 = Product("Iphone 15", "512GB...", 210000.0, 8)
+
+    assert p1.name == "Samsung Galaxy S23 Ultra"
+    assert p2.price == 210000.0
+
+    cat = Category("Смартфоны", "Desc", [p1, p2])
+    assert cat.name == "Смартфоны"
+
+
+def test_inheritance_chain():
+    s = Smartphone("S", "D", 100.0, 1, 90.0, "M", 128, "Red")
+    assert isinstance(s, Product)
+    # Проверяем всю цепочку наследования через __mro__
+    assert any(base.__name__ == "LoggingMixin" for base in s.__class__.__mro__)
+
+
+# --- ТЕСТЫ ДЛЯ ЗАДАНИЯ 1: ValueError при нулевом количестве ---
+def test_product_raises_value_error_on_zero_quantity():
+    with pytest.raises(ValueError) as exc_info:
+        Product("Bad Product", "Bad Desc", 100.0, 0)
+    assert str(exc_info.value) == "Товар с нулевым количеством не может быть добавлен"
+
+
+def test_product_raises_value_error_on_negative_quantity():
+    with pytest.raises(ValueError) as exc_info:
+        Product("Bad Product", "Bad Desc", 100.0, -5)
+    assert str(exc_info.value) == "Товар с нулевым количеством не может быть добавлен"
+
+
+# --- ТЕСТЫ ДЛЯ ЗАДАНИЯ 2: middle_price ---
+def test_category_middle_price_correct():
+    p1 = Product("P1", "D1", 100.0, 1)
+    p2 = Product("P2", "D2", 200.0, 1)
+    cat = Category("Test", "Desc", [p1, p2])
+    # (100 + 200) / 2 = 150
+    assert cat.middle_price() == 150.0
+
+
+def test_category_middle_price_empty_returns_zero():
+    cat = Category("Empty", "Desc", [])
+    # Должен вернуть 0.0 без ошибки
+    assert cat.middle_price() == 0.0
+
+
+def test_category_middle_price_single_item():
+    p = Product("Single", "Desc", 500.0, 1)
+    cat = Category("Single", "Desc", [p])
+    assert cat.middle_price() == 500.0
