@@ -533,6 +533,7 @@ from typing import Any, Dict, List, Optional
 
 # Задание 17,1
 
+
 # --- ЗАДАНИЕ 2 (из прошлого ДЗ): Миксин для логирования ---
 class LoggingMixin:
     def __init__(self, *args, **kwargs):
@@ -558,11 +559,11 @@ class BaseProduct(ABC, LoggingMixin):
 class Product(BaseProduct):
     # Задание 1: Проверка количества при создании
     def __init__(
-            self,
-            name: str,
-            description: str,
-            price: float,
-            quantity: int,
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
     ) -> None:
         # Сначала делаем валидацию
         if quantity <= 0:
@@ -591,12 +592,12 @@ class Product(BaseProduct):
 
     @classmethod
     def new_product(
-            cls,
-            data: Optional[Dict[str, Any]] = None,
-            name: Optional[str] = None,
-            description: Optional[str] = None,
-            price: Optional[float] = None,
-            quantity: Optional[int] = None,
+        cls,
+        data: Optional[Dict[str, Any]] = None,
+        name: Optional[str] = None,
+        description: Optional[str] = None,
+        price: Optional[float] = None,
+        quantity: Optional[int] = None,
     ) -> "Product":
         if data is not None:
             return cls(
@@ -616,15 +617,15 @@ class Product(BaseProduct):
 
 class Smartphone(Product):
     def __init__(
-            self,
-            name: str,
-            description: str,
-            price: float,
-            quantity: int,
-            efficiency: float,
-            model: str,
-            memory: int,
-            color: str,
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
+        efficiency: float,
+        model: str,
+        memory: int,
+        color: str,
     ) -> None:
         super().__init__(name, description, price, quantity)
         self.efficiency = efficiency
@@ -641,14 +642,14 @@ class Smartphone(Product):
 
 class LawnGrass(Product):
     def __init__(
-            self,
-            name: str,
-            description: str,
-            price: float,
-            quantity: int,
-            country: str,
-            germination_period: str,
-            color: str,
+        self,
+        name: str,
+        description: str,
+        price: float,
+        quantity: int,
+        country: str,
+        germination_period: str,
+        color: str,
     ) -> None:
         super().__init__(name, description, price, quantity)
         self.country = country
@@ -695,7 +696,9 @@ class Category(ContainerWithProducts):
 
     def add_product(self, product: Product) -> None:
         if not isinstance(product, Product):
-            raise TypeError("В категорию можно добавлять только объекты Product или его наследников")
+            raise TypeError(
+                "В категорию можно добавлять только объекты Product или его наследников"
+            )
         self._internal_products.append(product)
         Category.product_count += 1
 
@@ -734,10 +737,13 @@ class Order(ContainerWithProducts, LoggingMixin):
     def __repr__(self):
         return f"Order({self._product.name}, qty={self.quantity})"
 
+
 # Дополнительное задание 17,1
+
 
 class InvalidQuantityError(Exception):
     """Исключение для случаев, когда количество товара недопустимо."""
+
     pass
 
 
@@ -754,7 +760,7 @@ class InvalidQuantityError(Exception):
 
         try:
             if product.quantity <= 0:
-                raise InvalidQuantityError("Товар с нулевым или отрицательным количеством не может быть добавлен в категорию")
+                raise InvalidQuantityError("Товар с нулевым количеством не может быть добавлен в категорию")
 
             self._internal_products.append(product)
             Category.product_count += 1
